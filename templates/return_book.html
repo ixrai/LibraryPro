@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Return Book | Library Management System{% endblock %}
+{% block page_heading %}Return Book{% endblock %}
+
+{% block content %}
+<!-- Summary Strip -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Currently Issued</div>
+                <div class="stat-value">{{ issued_records|length }}</div>
+            </div>
+            <div class="stat-icon stat-icon-blue">
+                <i class="fas fa-book-reader"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Overdue Books</div>
+                <div class="stat-value text-danger">{{ overdue_total }}</div>
+            </div>
+            <div class="stat-icon stat-icon-red">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Pending Estimated Fines</div>
+                <div class="stat-value">₹{{ total_estimated_fines }}</div>
+                <div class="stat-sub">Calculated at ₹{{ daily_fine }}/day</div>
+            </div>
+            <div class="stat-icon stat-icon-amber">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Issued Books Table -->
+<div class="lms-card">
+    <div class="lms-card-header">
+        <div>
+            <h2 class="lms-card-title"><i class="fas fa-undo-alt text-primary me-2"></i>Currently Issued Books</h2>
+            <small class="text-muted">Process book returns and automatically calculate overdue fines (₹{{ daily_fine }}/day).</small>
+        </div>
+        <a href="{{ url_for('issue_book') }}" class="btn btn-navy btn-sm">
+            <i class="fas fa-plus me-1"></i>Issue Another Book
+        </a>
+    </div>
+
+    <div class="p-3 border-bottom bg-light">
+        <form method="GET" action="{{ url_for('return_book_list') }}" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search by student name, roll number, book title, or ISBN..."
+                    >
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                {% if search_query %}
+                    <a href="{{ url_for('return_book_list') }}" class="btn btn-outline-secondary">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Book Details</th>
+                    <th>Student</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Overdue Status</th>
+                    <th>Fine (₹{{ daily_fine }}/day)</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if issued_records %}
+                    {% for rec in issued_records %}
+                        <tr>
+                            <td class="fw-semibold text-muted">#{{ rec.issue_id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ rec.book_title }}</div>
+                                <small class="text-muted">{{ rec.author }} &bull; {{ rec.isbn }}</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ rec.student_name }}</div>
+                                <small class="text-muted">{{ rec.roll_number }} ({{ rec.course }})</small>
+                            </td>
+                            <td>{{ rec.issue_date }}</td>
+                            <td>{{ rec.due_date }}</td>
+                            <td>
+                                {% if rec.overdue_days > 0 %}
+                                    <span class="badge badge-soft-danger">{{ rec.overdue_days }} day(s) overdue</span>
+                                {% else %}
+                                    <span class="badge badge-soft-success">On Time</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if rec.estimated_fine > 0 %}
+                                    <span class="fw-bold text-danger">₹{{ rec.estimated_fine }}</span>
+                                {% else %}
+                                    <span class="text-muted">₹0</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-success open-return-modal"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#returnConfirmModal"
+                                    data-action-url="{{ url_for('process_return_book', issue_id=rec.issue_id) }}"
+                                    data-book-title="{{ rec.book_title }}"
+                                    data-student-name="{{ rec.student_name }}"
+                                    data-due-date="{{ rec.due_date }}"
+                                    data-issue-date="{{ rec.issue_date }}"
+                                >
+                                    <i class="fas fa-check me-1"></i>Return Book
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="fas fa-check-double fa-2x mb-2 d-block text-success"></i>
+                            No pending books to return.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Return Confirmation Modal -->
+<div class="modal fade" id="returnConfirmModal" tabindex="-1" aria-labelledby="returnConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="returnModalForm" method="POST" action="">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="returnConfirmModalLabel">
+                        <i class="fas fa-undo-alt text-primary me-2"></i>Confirm Book Return
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="small text-muted">Book</div>
+                        <div class="fw-bold" id="modalBookTitle">-</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="small text-muted">Student</div>
+                            <div class="fw-semibold" id="modalStudentName">-</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="small text-muted">Due Date</div>
+                            <div class="fw-semibold" id="modalDueDate">-</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modalReturnDate" class="form-label fw-semibold">Return Date</label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="modalReturnDate"
+                            name="return_date"
+                            value="{{ today_iso }}"
+                            required
+                        >
+                    </div>
+
+                    <div id="modalOverdueSummary" class="alert alert-success mb-0"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check-circle me-1"></i>Complete Return
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Library Management System{% endblock %}
+{% block page_heading %}Library Dashboard{% endblock %}
+
+{% block content %}
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Total Books</div>
+                <div class="stat-value">{{ total_books }}</div>
+                <div class="stat-sub">{{ total_titles }} unique title(s)</div>
+            </div>
+            <div class="stat-icon stat-icon-navy">
+                <i class="fas fa-books fa-book"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Registered Students</div>
+                <div class="stat-value">{{ total_students }}</div>
+                <div class="stat-sub">Active library members</div>
+            </div>
+            <div class="stat-icon stat-icon-blue">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Currently Issued</div>
+                <div class="stat-value">{{ issued_books }}</div>
+                <div class="stat-sub">
+                    {% if overdue_count > 0 %}
+                        <span class="text-danger fw-semibold">{{ overdue_count }} overdue</span>
+                    {% else %}
+                        All returns on schedule
+                    {% endif %}
+                </div>
+            </div>
+            <div class="stat-icon stat-icon-amber">
+                <i class="fas fa-book-reader"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Available Books</div>
+                <div class="stat-value">{{ available_books }}</div>
+                <div class="stat-sub">Ready to be issued</div>
+            </div>
+            <div class="stat-icon stat-icon-emerald">
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="lms-card h-100">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-chart-bar text-primary me-2"></i>Books by Category</h2>
+                <span class="badge bg-light text-dark border">Total vs Available</span>
+            </div>
+            <div class="p-3">
+                <div style="height: 270px; position: relative;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div id="categoryChartFallback" class="d-none mt-2">
+                    {% for i in range(category_labels|length) %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small fw-semibold">
+                                <span>{{ category_labels[i] }}</span>
+                                <span>{{ category_available[i] }} / {{ category_totals[i] }} available</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                {% set pct = (category_available[i] / category_totals[i] * 100) if category_totals[i] > 0 else 0 %}
+                                <div class="progress-bar bg-primary" style="width: {{ pct|round(0) }}%"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="lms-card h-100">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-chart-pie text-primary me-2"></i>Circulation Status</h2>
+                <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-primary">Full Report</a>
+            </div>
+            <div class="p-3 d-flex flex-column justify-content-center align-items-center">
+                <div style="height: 230px; width: 100%; max-width: 280px; position: relative;">
+                    <canvas id="circulationChart"></canvas>
+                </div>
+                <div id="circulationChartFallback" class="d-none w-100 mt-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Available Copies</span>
+                        <strong>{{ available_books }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Issued Copies</span>
+                        <strong>{{ issued_books }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Overdue Copies</span>
+                        <strong class="text-danger">{{ overdue_count }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recently Issued Books & Recent Activities -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="lms-card h-100">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-clock text-primary me-2"></i>Recently Issued Books</h2>
+                <a href="{{ url_for('return_book_list') }}" class="btn btn-sm btn-outline-secondary">Manage Returns</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Student</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recently_issued %}
+                            {% for item in recently_issued %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.book_title }}</div>
+                                        <small class="text-muted">{{ item.author }}</small>
+                                    </td>
+                                    <td>
+                                        <div>{{ item.student_name }}</div>
+                                        <small class="text-muted">{{ item.roll_number }}</small>
+                                    </td>
+                                    <td>{{ item.due_date }}</td>
+                                    <td>
+                                        {% if item.overdue_days > 0 %}
+                                            <span class="badge badge-soft-danger">Overdue ({{ item.overdue_days }}d)</span>
+                                        {% else %}
+                                            <span class="badge badge-soft-primary">Issued</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No books are currently issued.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="lms-card h-100">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-history text-primary me-2"></i>Recent Library Activities</h2>
+                <a href="{{ url_for('issue_book') }}" class="btn btn-sm btn-navy">Issue Book</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% if recent_activities %}
+                    {% for act in recent_activities %}
+                        <div class="list-group-item px-3 py-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    {% if act.status == 'Returned' %}
+                                        <span class="badge badge-soft-success me-1">Returned</span>
+                                    {% else %}
+                                        <span class="badge badge-soft-warning me-1">Issued</span>
+                                    {% endif %}
+                                    <span class="fw-semibold">{{ act.book_title }}</span>
+                                    <div class="small text-muted mt-1">
+                                        {{ act.student_name }} ({{ act.roll_number }})
+                                    </div>
+                                </div>
+                                <div class="text-end small text-muted text-nowrap">
+                                    {% if act.status == 'Returned' %}
+                                        <div>{{ act.return_date }}</div>
+                                        {% if act.fine_amount > 0 %}
+                                            <span class="text-danger fw-semibold">Fine: ₹{{ act.fine_amount|int }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <div>{{ act.issue_date }}</div>
+                                        <div>Due: {{ act.due_date }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-4 text-center text-muted">No recent transactions recorded yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const categoryLabels = {{ category_labels | tojson }};
+    const categoryTotals = {{ category_totals | tojson }};
+    const categoryAvailable = {{ category_available | tojson }};
+    const availableCount = {{ available_books | tojson }};
+    const issuedCount = {{ issued_books | tojson }};
+    const overdueCount = {{ overdue_count | tojson }};
+
+    if (typeof Chart === "undefined") {
+        // Fallback when offline or CDN is unreachable
+        document.getElementById("categoryChart").parentElement.classList.add("d-none");
+        document.getElementById("categoryChartFallback").classList.remove("d-none");
+        document.getElementById("circulationChart").parentElement.classList.add("d-none");
+        document.getElementById("circulationChartFallback").classList.remove("d-none");
+        return;
+    }
+
+    // Category Bar Chart
+    const catCtx = document.getElementById("categoryChart").getContext("2d");
+    new Chart(catCtx, {
+        type: "bar",
+        data: {
+            labels: categoryLabels,
+            datasets: [
+                {
+                    label: "Total Copies",
+                    data: categoryTotals,
+                    backgroundColor: "#16325b",
+                    borderRadius: 6
+                },
+                {
+                    label: "Available Copies",
+                    data: categoryAvailable,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "bottom" }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // Circulation Doughnut Chart
+    const onTimeIssued = Math.max(0, issuedCount - overdueCount);
+    const circCtx = document.getElementById("circulationChart").getContext("2d");
+    new Chart(circCtx, {
+        type: "doughnut",
+        data: {
+            labels: ["Available", "Issued (On Time)", "Overdue"],
+            datasets: [{
+                data: [availableCount, onTimeIssued, overdueCount],
+                backgroundColor: ["#10b981", "#2563eb", "#ef4444"],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+            plugins: {
+                legend: { position: "bottom" }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

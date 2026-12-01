@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Library Management System{% endblock %}
+{% block page_heading %}Librarian Profile &amp; Account{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Account Summary Card -->
+    <div class="col-lg-4">
+        <div class="lms-card p-4 text-center h-100">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary" style="width: 84px; height: 84px; font-size: 2.2rem;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h4 class="fw-bold mb-1">{{ user.full_name }}</h4>
+            <p class="text-muted mb-2">@{{ user.username }}</p>
+            <span class="badge badge-soft-primary px-3 py-2 mb-3">{{ user.role }}</span>
+
+            <div class="border-top pt-3 text-start small">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Email:</span>
+                    <span class="fw-medium">{{ user.email }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Account Created:</span>
+                    <span class="fw-medium">{{ user.created_at[:10] }}</span>
+                </div>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger w-100">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Update Profile & Change Password Forms -->
+    <div class="col-lg-8">
+        <div class="lms-card mb-4">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-id-card text-primary me-2"></i>Update Profile Information</h2>
+            </div>
+            <div class="p-4">
+                <form method="POST" action="{{ url_for('profile') }}">
+                    <input type="hidden" name="action" value="update_profile">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" class="form-control bg-light" value="{{ user.username }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fullNameInput" class="form-label fw-semibold">Full Name</label>
+                            <input type="text" class="form-control" id="fullNameInput" name="full_name" value="{{ user.full_name }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="emailInput" class="form-label fw-semibold">Email Address</label>
+                            <input type="email" class="form-control" id="emailInput" name="email" value="{{ user.email }}" required>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-navy">
+                            <i class="fas fa-save me-2"></i>Save Profile Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="lms-card">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-key text-primary me-2"></i>Change Password</h2>
+            </div>
+            <div class="p-4">
+                <form method="POST" action="{{ url_for('profile') }}">
+                    <input type="hidden" name="action" value="change_password">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="currentPassword" class="form-label fw-semibold">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" name="current_password" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="newPassword" class="form-label fw-semibold">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" name="new_password" minlength="6" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" minlength="6" required>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-lock me-2"></i>Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Book | Library Management System{% endblock %}
+{% block page_heading %}Issue Book{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Issue Form -->
+    <div class="col-lg-7">
+        <div class="lms-card">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-hand-holding-heart text-primary me-2"></i>Issue a Book to Student</h2>
+                <span class="badge badge-soft-primary">{{ loan_days }}-Day Loan Policy</span>
+            </div>
+
+            <div class="p-4">
+                {% if not students %}
+                    <div class="alert alert-warning">
+                        No registered students found. <a href="{{ url_for('add_student') }}" class="alert-link">Register a student first</a>.
+                    </div>
+                {% elif not available_books %}
+                    <div class="alert alert-warning">
+                        No books currently have available copies to issue. <a href="{{ url_for('return_book_list') }}" class="alert-link">Check returned books</a> or <a href="{{ url_for('add_book') }}" class="alert-link">add new books</a>.
+                    </div>
+                {% else %}
+                    <form method="POST" action="{{ url_for('issue_book') }}">
+                        <div class="mb-3">
+                            <label for="studentSelect" class="form-label fw-semibold">Select Registered Student <span class="text-danger">*</span></label>
+                            <select class="form-select" id="studentSelect" name="student_id" required>
+                                <option value="">-- Choose a student --</option>
+                                {% for student in students %}
+                                    <option value="{{ student.student_id }}">
+                                        {{ student.student_name }} ({{ student.roll_number }} — {{ student.course }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bookSelect" class="form-label fw-semibold">Select Available Book <span class="text-danger">*</span></label>
+                            <select class="form-select" id="bookSelect" name="book_id" required>
+                                <option value="">-- Choose an available book --</option>
+                                {% for book in available_books %}
+                                    <option value="{{ book.book_id }}">
+                                        {{ book.title }} by {{ book.author }} [{{ book.available_quantity }} available]
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="issueDateInput" class="form-label fw-semibold">Issue Date <span class="text-danger">*</span></label>
+                                <input
+                                    type="date"
+                                    class="form-control"
+                                    id="issueDateInput"
+                                    name="issue_date"
+                                    value="{{ today_iso }}"
+                                    data-loan-days="{{ loan_days }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="dueDatePreview" class="form-label fw-semibold">Return Due Date ({{ loan_days }} Days)</label>
+                                <input
+                                    type="date"
+                                    class="form-control bg-light fw-semibold text-primary"
+                                    id="dueDatePreview"
+                                    value="{{ default_due_iso }}"
+                                    readonly
+                                >
+                                <small class="text-muted">Calculated automatically from the issue date.</small>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-navy px-4">
+                            <i class="fas fa-check-circle me-2"></i>Confirm &amp; Issue Book
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Guidelines & Unavailable Books -->
+    <div class="col-lg-5">
+        <div class="lms-card mb-4">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-info-circle text-primary me-2"></i>Issuing Rules</h2>
+            </div>
+            <div class="p-3">
+                <ul class="list-unstyled mb-0 small text-muted">
+                    <li class="mb-2"><i class="fas fa-calendar-check text-success me-2"></i>Standard loan period is <strong>{{ loan_days }} days</strong>.</li>
+                    <li class="mb-2"><i class="fas fa-layer-group text-primary me-2"></i>Available book stock decreases automatically upon issue.</li>
+                    <li class="mb-2"><i class="fas fa-ban text-danger me-2"></i>Books with <strong>0 available copies</strong> cannot be issued.</li>
+                    <li><i class="fas fa-rupee-sign text-warning me-2"></i>Late returns incur a fine of <strong>₹{{ daily_fine }} per overdue day</strong>.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="lms-card">
+            <div class="lms-card-header">
+                <h2 class="lms-card-title"><i class="fas fa-exclamation-circle text-danger me-2"></i>Out of Stock Books</h2>
+                <span class="badge bg-secondary">{{ unavailable_books|length }}</span>
+            </div>
+            <div class="p-3">
+                {% if unavailable_books %}
+                    <ul class="list-group list-group-flush">
+                        {% for book in unavailable_books %}
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold small">{{ book.title }}</div>
+                                    <small class="text-muted">{{ book.author }}</small>
+                                </div>
+                                <span class="badge badge-soft-danger">0 Available</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small mb-0">All books currently have at least one copy available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

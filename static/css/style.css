@@ -1,0 +1,478 @@
+/* ==========================================================================
+   Library Management System - Custom Stylesheet
+   Color Palette: Dark Blue (#0f2544 / #16325b), White (#ffffff), Light Grey (#f4f6f9)
+   ========================================================================== */
+
+:root {
+    --lms-navy-dark: #0f2544;
+    --lms-navy: #16325b;
+    --lms-navy-light: #1e4278;
+    --lms-accent: #2563eb;
+    --lms-accent-hover: #1d4ed8;
+    --lms-bg: #f4f6f9;
+    --lms-card-bg: #ffffff;
+    --lms-border: #e2e8f0;
+    --lms-text: #1e293b;
+    --lms-muted: #64748b;
+    --sidebar-width: 260px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--lms-bg);
+    color: var(--lms-text);
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Layout: Sidebar + Main Content
+   -------------------------------------------------------------------------- */
+
+.lms-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.lms-sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--lms-navy-dark) 0%, var(--lms-navy) 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1040;
+    transition: transform 0.25s ease-in-out;
+    box-shadow: 4px 0 18px rgba(15, 37, 68, 0.14);
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.35rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sidebar-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.sidebar-brand-sub {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    letter-spacing: 0.03em;
+}
+
+.sidebar-nav {
+    padding: 1rem 0.75rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.sidebar-section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    padding: 0.75rem 0.85rem 0.35rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.2rem;
+    color: #e2e8f0;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.sidebar-link i {
+    width: 20px;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #93c5fd;
+}
+
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.sidebar-link.active {
+    background-color: var(--lms-accent);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+}
+
+.sidebar-link.active i {
+    color: #ffffff;
+}
+
+.sidebar-footer {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.82rem;
+    color: #cbd5e1;
+}
+
+.lms-main {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Top Navbar
+   -------------------------------------------------------------------------- */
+
+.lms-topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--lms-border);
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.topbar-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--lms-navy-dark);
+    margin: 0;
+}
+
+.topbar-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    background-color: var(--lms-bg);
+    border: 1px solid var(--lms-border);
+    border-radius: 999px;
+    color: var(--lms-navy-dark);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.topbar-user-pill:hover {
+    background-color: #e2e8f0;
+    color: var(--lms-navy-dark);
+}
+
+.lms-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, Stat Boxes & Tables
+   -------------------------------------------------------------------------- */
+
+.lms-card {
+    background-color: var(--lms-card-bg);
+    border: 1px solid var(--lms-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 37, 68, 0.04);
+}
+
+.lms-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--lms-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.lms-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--lms-navy-dark);
+    margin: 0;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid var(--lms-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 2px 8px rgba(15, 37, 68, 0.04);
+    height: 100%;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 37, 68, 0.08);
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--lms-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.35rem;
+}
+
+.stat-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--lms-navy-dark);
+    line-height: 1.1;
+}
+
+.stat-sub {
+    font-size: 0.78rem;
+    color: var(--lms-muted);
+    margin-top: 0.35rem;
+}
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.stat-icon-blue {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.stat-icon-navy {
+    background-color: #e0e7ff;
+    color: #1e3a8a;
+}
+
+.stat-icon-amber {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.stat-icon-emerald {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.stat-icon-red {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.table thead th {
+    background-color: #f8fafc;
+    color: var(--lms-navy-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid var(--lms-border);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-color: var(--lms-border);
+    font-size: 0.9rem;
+}
+
+.table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons & Badges
+   -------------------------------------------------------------------------- */
+
+.btn-navy {
+    background-color: var(--lms-navy);
+    border-color: var(--lms-navy);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    background-color: var(--lms-navy-dark);
+    border-color: var(--lms-navy-dark);
+    color: #ffffff;
+}
+
+.badge-soft-success {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+}
+
+.badge-soft-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+    font-weight: 600;
+}
+
+.badge-soft-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-weight: 600;
+}
+
+.badge-soft-primary {
+    background-color: #dbeafe;
+    color: #1e40af;
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Login Page
+   -------------------------------------------------------------------------- */
+
+.login-body {
+    background: linear-gradient(135deg, #0f2544 0%, #16325b 55%, #1e4278 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.login-card {
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    max-width: 900px;
+    width: 100%;
+}
+
+.login-brand-panel {
+    background: linear-gradient(160deg, #0f2544 0%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.login-form-panel {
+    padding: 2.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Responsive Sidebar Overlay
+   -------------------------------------------------------------------------- */
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+    .lms-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .lms-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+    }
+
+    .lms-main {
+        margin-left: 0;
+    }
+
+    .lms-content {
+        padding: 1rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Print Styling for Reports Page
+   -------------------------------------------------------------------------- */
+
+.print-only-header {
+    display: none;
+}
+
+@media print {
+    body {
+        background-color: #ffffff !important;
+    }
+
+    .lms-sidebar,
+    .lms-topbar,
+    .no-print,
+    .sidebar-backdrop,
+    .alert {
+        display: none !important;
+    }
+
+    .lms-main {
+        margin-left: 0 !important;
+    }
+
+    .lms-content {
+        padding: 0 !important;
+    }
+
+    .lms-card,
+    .stat-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+    }
+
+    .print-only-header {
+        display: block !important;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #0f2544;
+        padding-bottom: 0.75rem;
+    }
+}
