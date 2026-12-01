@@ -26,7 +26,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from database import get_db_connection, init_db
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "library-management-secret-key-2026")
+app.secret_key = os.environ.get("SECRET_KEY")
 
 # Business rule constants
 LOAN_DURATION_DAYS = 14
